@@ -74,11 +74,14 @@ IMPORTANT MERMAID RULES:
 - Do NOT use any other Mermaid diagram type.
 
 Example:
+Example:
 
+```mermaid
 graph LR
 A[User] --> B[Frontend]
 B --> C[Backend]
-C --> D[Database]
+C --> D[(Database)]
+```
 
 
 # Frontend Architecture
@@ -145,12 +148,14 @@ IMPORTANT MERMAID RULES:
 - Do NOT use sequenceDiagram.
 
 Example:
+Example:
 
+```mermaid
 graph LR
 A[User] --> B[Load Balancer]
 B --> C[Backend]
-C --> D[Database]
-
+C --> D[(Database)]
+```
 
 # Scaling Strategy
 

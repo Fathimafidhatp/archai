@@ -33,26 +33,40 @@ export function DesignForm() {
 if (!response.body) {
   throw new Error("No response body")
 }
+const reader = response.body.getReader();
+const decoder = new TextDecoder();
 
-const reader = response.body.getReader()
-const decoder = new TextDecoder()
-
-let report = ""
-
+let report = "";
 
 while (true) {
-  const { done, value } = await reader.read()
+  const { done, value } = await reader.read();
 
-  if (done) break
+  if (done) break;
 
-  const chunk = decoder.decode(value, { stream: true })
+  const chunk = decoder.decode(value, { stream: true });
 
-  report += chunk
+  report += chunk;
 
-  sessionStorage.setItem("architectureReport", report)
+  // Count Mermaid fences
+  const mermaidBlocks =
+    (report.match(/```mermaid/g) || []).length;
 
-  window.dispatchEvent(new Event("report-update"))
+  const closingFences =
+    (report.match(/```/g) || []).length - mermaidBlocks;
+
+  // If we're inside an unfinished Mermaid block,
+  // don't notify the report page yet.
+  if (mermaidBlocks > closingFences) {
+    continue;
+  }
+
+  sessionStorage.setItem("architectureReport", report);
+  window.dispatchEvent(new Event("report-update"));
 }
+
+// Final update after the stream ends
+sessionStorage.setItem("architectureReport", report);
+window.dispatchEvent(new Event("report-update"));
     } catch (error) {
       console.error(error)
       alert("Failed to generate architecture.")
